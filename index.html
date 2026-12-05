@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App - Open-Meteo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #38bdf8;
+    }
+
+    button {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: #7dd3fc;
+    }
+
+    .loc-btn {
+      background: #334155;
+      color: #f8fafc;
+      padding: 11px 12px;
+      font-size: 16px;
+    }
+
+    .loc-btn:hover {
+      background: #475569;
+    }
+
+    .weather-icon {
+      font-size: 58px;
+      margin: 6px 0;
+    }
+
+    .temp {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .city {
+      font-size: 20px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+
+    .condition {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .detail-box {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .forecast-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+    }
+
+    .forecast-title {
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .forecast-item {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px 6px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .forecast-day {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .forecast-icon {
+      font-size: 22px;
+      margin: 6px 0;
+    }
+
+    .forecast-temp {
+      font-size: 12px;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .forecast-min {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .status {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Enter city name..." />
+      <button id="searchBtn">Search</button>
+      <button id="locBtn" class="loc-btn" title="Use My Location">📍</button>
+    </div>
+
+    <div id="weatherDisplay">
+      <div class="weather-icon" id="icon">🌡️</div>
+      <div class="temp" id="temp">--°C</div>
+      <div class="city" id="city">Loading...</div>
+      <div class="condition" id="condition">Hourly temperature_2m</div>
+
+      <div class="details">
+        <div class="detail-box">
+          <div class="detail-label">Today High</div>
+          <div class="detail-value" id="todayHigh">--°C</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">Today Low</div>
+          <div class="detail-value" id="todayLow">--°C</div>
+        </div>
+      </div>
+
+      <div class="forecast-section">
+        <div class="forecast-title">5-Day Forecast</div>
+        <div class="forecast-grid" id="forecastGrid"></div>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const cityInput = document.getElementById("cityInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const locBtn = document.getElementById("locBtn");
+    const statusEl = document.getElementById("status");
+    const forecastGrid = document.getElementById("forecastGrid");
+
+    function getDayName(dateStr) {
+      const date = new Date(dateStr + "T00:00:00");
+      return date.toLocaleDateString("en-US", { weekday: "short" });
+    }
+
+    function pickTempIcon(maxTemp) {
+      if (maxTemp >= 32) return "☀️";
+      if (maxTemp >= 20) return "⛅";
+      if (maxTemp >= 10) return "🌥️";
+      return "❄️";
+    }
+
+    async function fetchWeatherByCoords(latitude, longitude, displayName) {
+      statusEl.textContent = "Updating weather...";
+
+      try {
+        // Uses your exact hourly=temperature_2m endpoint structure
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const times = data.hourly?.time || [];
+        const temps = data.hourly?.temperature_2m || [];
+
+        if (!times.length || !temps.length) {
+          throw new Error("No hourly temperature data returned");
+        }
+
+        // Group hourly temperatures by date (YYYY-MM-DD)
+        const byDay = new Map();
+        for (let i = 0; i < times.length; i++) {
+          const [datePart, hourPart] = times[i].split("T");
+          if (!byDay.has(datePart)) {
+            byDay.set(datePart, { temps: [], entries: [] });
+          }
+          byDay.get(datePart).temps.push(temps[i]);
+          byDay.get(datePart).entries.push({ time: times[i], hour: hourPart, temp: temps[i] });
+        }
+
+        // Find the slot closest to the current time
+        const now = Date.now();
+        let closestIdx = 0;
+        let smallestDiff = Infinity;
+        for (let i = 0; i < times.length; i++) {
+          const diff = Math.abs(new Date(times[i]).getTime() - now);
+          if (diff < smallestDiff) {
+            smallestDiff = diff;
+            closestIdx = i;
+          }
+        }
+
+        const currentTemp = Math.round(temps[closestIdx]);
+        const todayDate = times[closestIdx].split("T")[0];
+        const todayGroup = byDay.get(todayDate);
+        const todayHigh = Math.round(Math.max(...todayGroup.temps));
+        const todayLow = Math.round(Math.min(...todayGroup.temps));
+
+        document.getElementById("icon").textContent = pickTempIcon(currentTemp);
+        document.getElementById("temp").textContent = `${currentTemp}°C`;
+        document.getElementById("city").textContent = displayName;
+        document.getElementById("condition").textContent = `Slot: ${times[closestIdx].replace("T", " ")}`;
+        document.getElementById("todayHigh").textContent = `${todayHigh}°C`;
+        document.getElementById("todayLow").textContent = `${todayLow}°C`;
+
+        // Render next 5 days from grouped hourly values
+        const allDays = Array.from(byDay.entries());
+        const todayPos = allDays.findIndex(([d]) => d === todayDate);
+        const nextFiveDays = allDays.slice(todayPos + 1, todayPos + 6);
+
+        forecastGrid.innerHTML = "";
+        nextFiveDays.forEach(([dateStr, group]) => {
+          const maxT = Math.round(Math.max(...group.temps));
+          const minT = Math.round(Math.min(...group.temps));
+          const item = document.createElement("div");
+          item.className = "forecast-item";
+          item.innerHTML = `
+            <div class="forecast-day">${getDayName(dateStr)}</div>
+            <div class="forecast-icon">${pickTempIcon(maxT)}</div>
+            <div class="forecast-temp">${maxT}°</div>
+            <div class="forecast-min">${minT}°</div>
+          `;
+          forecastGrid.appendChild(item);
+        });
+
+        statusEl.textContent = "";
+      } catch (err) {
+        statusEl.textContent = err.message || "Failed to fetch weather data.";
+      }
+    }
+
+    async function searchCity(cityName) {
+      if (!cityName.trim()) return;
+      statusEl.textContent = "Searching city...";
+
+      try {
+        const geoRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1`
+        );
+        const geoData = await geoRes.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+          statusEl.textContent = "City not found. Try another name.";
+          return;
+        }
+
+        const { latitude, longitude, name, country } = geoData.results[0];
+        fetchWeatherByCoords(latitude, longitude, `${name}, ${country}`);
+      } catch (err) {
+        statusEl.textContent = "Network error. Please try again.";
+      }
+    }
+
+    locBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Geolocation is not supported by your browser.";
+        return;
+      }
+
+      statusEl.textContent = "Getting your GPS location...";
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          let locationName = "Your Location";
+
+          try {
+            const revRes = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+            );
+            const revData = await revRes.json();
+            const city = revData.city || revData.locality || revData.principalSubdivision;
+            if (city) locationName = `${city}, ${revData.countryCode || ""}`.trim();
+          } catch (_) {}
+
+          fetchWeatherByCoords(latitude, longitude, locationName);
+        },
+        () => {
+          statusEl.textContent = "Location permission denied. Search manually instead.";
+        }
+      );
+    });
+
+    searchBtn.addEventListener("click", () => searchCity(cityInput.value));
+    cityInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") searchCity(cityInput.value);
+    });
+
+    // Starts with Berlin coordinates from your URL
+    fetchWeatherByCoords(52.52, 13.41, "Berlin, DE");
+  </script>
+</body>
+</html>
